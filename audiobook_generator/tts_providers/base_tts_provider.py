@@ -6,6 +6,7 @@ TTS_AZURE = "azure"
 TTS_OPENAI = "openai"
 TTS_EDGE = "edge"
 TTS_PIPER = "piper"
+TTS_ENGINE = "engine"  # New: Engine-based provider (default: EdgeEngine)
 
 
 class BaseTTSProvider:  # Base interface for TTS providers
@@ -35,11 +36,17 @@ class BaseTTSProvider:  # Base interface for TTS providers
 
 # Common support methods for all TTS providers
 def get_supported_tts_providers() -> List[str]:
-    return [TTS_AZURE, TTS_OPENAI, TTS_EDGE, TTS_PIPER]
+    return [TTS_ENGINE, TTS_AZURE, TTS_OPENAI, TTS_EDGE, TTS_PIPER]
 
 
 def get_tts_provider(config) -> BaseTTSProvider:
-    if config.tts == TTS_AZURE:
+    if config.tts == TTS_ENGINE:
+        from audiobook_generator.tts_providers.engine_tts_provider import (
+            EngineTTSProvider,
+        )
+
+        return EngineTTSProvider(config)
+    elif config.tts == TTS_AZURE:
         from audiobook_generator.tts_providers.azure_tts_provider import (
             AzureTTSProvider,
         )
